@@ -4,7 +4,7 @@ A ringtone maker that runs entirely in your phone's browser and installs to the 
 
 **Open it:** https://techiraavi.github.io/tone-studio/
 
-Pick a song or video on your phone, or search free songs that artists share under open licences (via [Openverse](https://openverse.org)). Trim the best part on a waveform, add fades, and save it in the right format: MP3 under 30 seconds for iPhone (M4A optional), MP3 for Android. Every tone you save is kept in **My ringtones** on the home screen, so you can play it, save it again or delete it later.
+Pick a song or video on your phone, or search free songs that artists share under open licences (via [Openverse](https://openverse.org)). Trim the best part on a waveform, add fades, and save it in the right format: MP3 under 30 seconds for iPhone (M4A optional), MP3 for Android. Every tone you save is kept in **My ringtones** on the home screen, so you can play it, hear it as an incoming call, open it again in the editor to change the cut, save it again or delete it later.
 
 ## Install on your phone
 

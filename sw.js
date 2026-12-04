@@ -1,6 +1,6 @@
 // Tone Studio offline support: keeps the app (and the MP3 encoder) available without a connection.
 // Bump VERSION whenever index.html changes so phones pick up the update.
-const VERSION = 'tone-studio-v2';
+const VERSION = 'tone-studio-v3';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'];
 

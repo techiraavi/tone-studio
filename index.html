@@ -283,7 +283,7 @@ try{if(window.claude&&claude.use){hosted=true;claude.use('downloads').then(n=>{d
 
 const fmtT=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const PLAY='<path d="M7 4.5v15l13-7.5z"/>',PAUSE='<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/>';
-let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+let tt;const toast=(m,ms=2200)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)};
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
 
 // hero art: a glowing waveform ring
@@ -300,14 +300,14 @@ function setPlat(p){
  plat=p;$('pIos').setAttribute('aria-pressed',p==='ios');$('pAnd').setAttribute('aria-pressed',p==='android');
  $('heroPhone').textContent=p==='ios'?'iPhone':'Android phone';
  $('ytRec').innerHTML=p==='ios'?'Swipe down from the top-right corner to open <b>Control Centre</b> and tap <b>Screen Recording</b> (the round record button).(Not there? Add it in Control Centre with <b>+</b>.)':'Swipe down twice, tap <b>Screen recorder</b>, and choose <b>Media sounds</b> (or <b>Device audio</b>).';
- preset=PRE[p][0];fmt=p==='ios'&&aacOK?'m4a':'mp3';setTab(p);renderPresets();renderFmts();if(lastFound)showFound(...lastFound);// store buttons differ per phone
+ preset=PRE[p][0];fmt='mp3';setTab(p);renderPresets();renderFmts();if(lastFound)showFound(...lastFound);// store buttons differ per phone
  if(buf)setSel(start,start+Math.min(preset.def,buf.duration),'start');
 }
 function setTab(p){$('tIos').setAttribute('aria-pressed',p==='ios');$('tAnd').setAttribute('aria-pressed',p==='android');$('howIos').classList.toggle('hide',p!=='ios');$('howAnd').classList.toggle('hide',p!=='android')}
 function renderPresets(){$('presets').innerHTML=PRE[plat].map(x=>`<button class="chip" data-k="${x.k}" aria-pressed="${x.k===preset.k}">${x.n} <span>· ${x.lbl||x.max+'s'}</span></button>`).join('')}
 function renderFmts(){
- const rec=plat==='ios'&&aacOK?'m4a':'mp3';
- const L={m4a:['M4A',plat==='ios'?'Best for iPhone':'Smaller, crisp'],mp3:['MP3',plat==='android'?'Best for Android':'Works everywhere']};
+ const rec='mp3';// MP3 plays everywhere; the phone's own M4A encoder is not always reliable
+ const L={m4a:['M4A','Smaller file'],mp3:['MP3',plat==='android'?'Best for Android':'Best for iPhone']};
  $('fmts').innerHTML=['m4a','mp3'].map(f=>{const off=f==='m4a'&&!aacOK;return `<button data-f="${f}" aria-pressed="${f===fmt}" ${off?'disabled':''}>${L[f][0]}${f===rec?' ✓':''}<small>${off?'Not available on this phone':L[f][1]}</small></button>`}).join('');
  $('fmtName').textContent=fmt.toUpperCase();$('fmtFor').textContent=plat==='ios'?'for iPhone':'for Android';
 }
@@ -342,6 +342,7 @@ async function loadFile(f,opts={}){
  buf=nb;analyze(buf);
  const title=f.name.replace(/\.[^.]+$/,'');
  showTrack(title,opts.meta?fmtShort(buf.duration)+' · '+opts.meta:fmtShort(buf.duration)+' · '+(/video/.test(f.type)||/\.(mp4|mov|webm)$/i.test(f.name)?'from video':'song'),opts.art);
+ if(peaks.every(v=>v<0.003))toast('This file has no sound. Some music apps mute screen recordings, so record it again with the song playing out loud, or use a different file.',8000);
  return true;
 }
 
@@ -453,8 +454,8 @@ async function encMp3(ab){
 }
 async function encM4a(ab){
  const sr=ab.sampleRate,ch=ab.numberOfChannels,frames=[];let asc=null,err=null;
- const enc=new AudioEncoder({output:(c,m)=>{if(m&&m.decoderConfig&&m.decoderConfig.description){const d=m.decoderConfig.description;asc=new Uint8Array(d.buffer?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d)}const u=new Uint8Array(c.byteLength);c.copyTo(u);frames.push(u)},error:e=>{err=e}});
- enc.configure({codec:'mp4a.40.2',sampleRate:sr,numberOfChannels:ch,bitrate:192000});
+ const enc=new AudioEncoder({output:(c,m)=>{if(m&&m.decoderConfig&&m.decoderConfig.description){const d=m.decoderConfig.description;asc=new Uint8Array(d.buffer?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d)}let u=new Uint8Array(c.byteLength);c.copyTo(u);if(u[0]===0xFF&&(u[1]&0xF6)===0xF0)u=u.subarray(u[1]&1?7:9);frames.push(u)},error:e=>{err=e}});
+ enc.configure({codec:'mp4a.40.2',sampleRate:sr,numberOfChannels:ch,bitrate:192000,aac:{format:'aac'}});
  const chans=[...Array(ch)].map((_,c)=>ab.getChannelData(c)),N=ab.length,S=4096;
  for(let i=0;i<N;i+=S){const n=Math.min(S,N-i),d=new Float32Array(n*ch);chans.forEach((c,k)=>d.set(c.subarray(i,i+n),k*n));
   const a=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:ch,timestamp:Math.round(i/sr*1e6),data:d});enc.encode(a);a.close()}
@@ -664,7 +665,7 @@ function showFound(vid,q,m){
 $('pIos').addEventListener('click',()=>setPlat('ios'));$('pAnd').addEventListener('click',()=>setPlat('android'));
 $('tIos').addEventListener('click',()=>setTab('ios'));$('tAnd').addEventListener('click',()=>setTab('android'));
 setPlat(plat);
-checkAAC().then(ok=>{aacOK=ok;if(ok&&plat==='ios'&&!outBlob)fmt='m4a';renderFmts()});// only the format; keep the user's trim and preset
+checkAAC().then(ok=>{aacOK=ok;renderFmts()});
 // test hook: load an AudioBuffer directly (same analysis and UI path as a real file)
 window.RT={loadBuf:(b,name)=>{ensureCtx();buf=b;analyze(b);showTrack((name||'Test song').replace(/\.[^.]+$/,''),fmtShort(b.duration)+' · song')},
  render,encMp3,encM4a,state:()=>({start,end,fmt,aacOK,plat})};

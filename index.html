@@ -67,6 +67,17 @@ p{margin:0 0 12px}
 .install button{flex:none;margin-left:auto}
 input[type=search]{-webkit-appearance:none;appearance:none;font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 input[type=url]{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fd{margin-top:12px;background:var(--s2);border-radius:16px;padding:12px}
+.fd .hd{display:flex;gap:12px;align-items:center}
+.fd .hd .th{flex:none;width:64px;height:64px;border-radius:12px;background:var(--line) center/cover}
+.fd .hd small{display:block;font-size:12px;font-weight:600;color:var(--ok);letter-spacing:.02em}
+.fd .hd b{display:block;font:600 16px Sora,sans-serif;margin:0}
+.fd .hd span{display:block;font-size:13px;color:var(--mute)}
+.fd .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fd .acts a,.fd .acts button,.fd .acts label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.fd .acts .pri{background:var(--hot);border-color:var(--hot);color:#fff}
+.fd .acts input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.fd ol{margin:10px 0 0;padding-left:1.2em;font-size:14px;color:var(--mute)}
 .track{display:flex;align-items:center;gap:12px;margin:10px 0 14px}
 .art{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center}
 .art svg{width:26px;height:26px}
@@ -177,17 +188,19 @@ input[type=text]{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0
 <div id="sList"></div>
 <button class="textlink hide" id="sMore">Show more</button>
 </div>
-<div class="card yt"><b><svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:6px"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff3d3d"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg>From a YouTube link</b>
-<form id="ytForm" class="ytrow" novalidate><input type="url" id="ytIn" placeholder="Paste YouTube link" autocomplete="off" aria-label="YouTube link"><button class="ytgo" id="ytGo">Go</button></form>
+<div class="card yt" id="linkCard"><b><svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:6px"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff3d3d"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg>Song from a link</b>
+<p class="sm mute" style="margin:0">Paste a YouTube or Instagram link, or type the song name. Tone Studio finds the song and shows you the official way to get it.</p>
+<form id="ytForm" class="ytrow" novalidate><input type="text" id="ytIn" placeholder="YouTube link or song name" autocomplete="off" enterkeyhint="search" aria-label="YouTube link or song name"><button class="ytgo" id="ytGo">Find</button></form>
+<div id="ytErr" class="sm" style="color:var(--hot2);margin-top:8px" role="status"></div>
+<div id="found"></div>
+<details class="panel" id="recBox"><summary>Or record the part you want</summary>
 <label class="ytt">Start from (optional) <input type="text" id="ytAt" inputmode="numeric" placeholder="0:45" maxlength="6" aria-label="Start time, minutes and seconds"></label>
-<div id="ytErr" class="sm" style="color:var(--hot2)"></div>
-<div id="ytSteps" class="hide">
 <ol class="steps" style="margin-top:12px">
 <li id="ytRec"></li>
-<li><a class="ytopen" id="ytOpen" href="#" target="_blank" rel="noopener">Open the song in YouTube</a><span class="sm mute" style="display:block">Let the part you want play with the sound on, then stop recording.</span></li>
-<li><label class="ytpick"><input type="file" id="fileIn3" accept="video/*,audio/*">Pick the recording</label><span class="sm mute" style="display:block">Tone Studio keeps only the sound. Trim off the extra bits next.</span></li>
-</ol></div>
-<p class="sm mute" style="margin:10px 0 0">iPhone and YouTube don't let apps download YouTube audio directly, so Tone Studio records it with your phone's screen recorder. For your personal use only.</p>
+<li><a class="ytopen" id="ytOpen" href="https://www.youtube.com/" target="_blank" rel="noopener">Open YouTube</a><span class="sm mute" style="display:block">Let the part you want play with the sound on, then stop recording.</span></li>
+<li><label class="ytpick"><input type="file" id="fileIn3" accept="video/*,audio/*">Pick the recording</label><span class="sm mute" style="display:block">Tone Studio keeps only the sound. For your personal use only.</span></li>
+</ol></details>
+<p class="sm mute" style="margin:10px 0 0">Film and label songs can't be downloaded free legally, so Tone Studio links you to the official stores instead.</p>
 </div>
 <div class="card"><b>What works</b><p class="sm mute" style="margin:0">MP3, M4A, WAV, FLAC and OGG songs, plus MP4 and MOV videos. Songs downloaded inside Apple Music, Spotify or YouTube Music are locked and can't be opened. Everything stays on your phone.</p></div>
 </section>
@@ -287,7 +300,7 @@ function setPlat(p){
  plat=p;$('pIos').setAttribute('aria-pressed',p==='ios');$('pAnd').setAttribute('aria-pressed',p==='android');
  $('heroPhone').textContent=p==='ios'?'iPhone':'Android phone';
  $('ytRec').innerHTML=p==='ios'?'Swipe down from the top-right corner to open <b>Control Centre</b> and tap <b>Screen Recording</b> (the round record button).(Not there? Add it in Control Centre with <b>+</b>.)':'Swipe down twice, tap <b>Screen recorder</b>, and choose <b>Media sounds</b> (or <b>Device audio</b>).';
- preset=PRE[p][0];fmt=p==='ios'&&aacOK?'m4a':'mp3';setTab(p);renderPresets();renderFmts();
+ preset=PRE[p][0];fmt=p==='ios'&&aacOK?'m4a':'mp3';setTab(p);renderPresets();renderFmts();if(lastFound)showFound(...lastFound);// store buttons differ per phone
  if(buf)setSel(start,start+Math.min(preset.def,buf.duration),'start');
 }
 function setTab(p){$('tIos').setAttribute('aria-pressed',p==='ios');$('tAnd').setAttribute('aria-pressed',p==='android');$('howIos').classList.toggle('hide',p!=='ios');$('howAnd').classList.toggle('hide',p!=='android')}
@@ -508,7 +521,8 @@ $('save').addEventListener('click',async()=>{
  const l=document.createElement('a');l.href=outUrl;l.download=fn;document.body.appendChild(l);l.click();l.remove();done();
 });
 
-for(const id of ['fileIn','fileIn2','fileIn3'])$(id).addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
+function pickFile(e){loadFile(e.target.files[0]);e.target.value=''}// reset so picking the same file again still works
+for(const id of ['fileIn','fileIn2','fileIn3'])$(id).addEventListener('change',pickFile);
 
 // ---- free song search (Openverse: openly licensed music from Jamendo, Freesound, Wikimedia) ----
 const OV='https://api.openverse.org/v1/audio/',NOTE='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>';
@@ -524,7 +538,7 @@ else{
  $('sForm').addEventListener('submit',e=>{e.preventDefault();$('sIn').blur();search(true)});
  $('sMore').addEventListener('click',()=>search(false));
 }
-function stopPreview(){if(prev){prev.pause();prev.removeAttribute('src');prev.load();prev=null}if(prevBtn){prevBtn.innerHTML=ico(PLAY);prevBtn=null}}
+function stopPreview(){if(prev){prev.pause();prev.removeAttribute('src');prev.load();prev=null}if(prevBtn){if(prevBtn.dataset.label)prevBtn.textContent=prevBtn.dataset.label;else prevBtn.innerHTML=ico(PLAY);prevBtn=null}}
 // cat 'music' = tracks tagged as music; '' = every free recording at least ~30s long (folk, classical, BGMs on Wikimedia/Freesound)
 async function ovFetch(q,page,cat){
  const r=await fetch(`${OV}?q=${encodeURIComponent(q)}&page_size=12&page=${page}${cat?'&category='+cat:'&length=medium,long'}`);
@@ -588,14 +602,65 @@ function ytId(u){
   const t=x.searchParams.get('t')||x.searchParams.get('start');return{id,t:t?parseInt(t,10)||0:0}}catch(e){return null}
 }
 function parseAt(s){s=(s||'').trim();if(!s)return null;const m=s.match(/^(\d{1,3})(?::(\d{1,2}))?$/);if(!m)return NaN;return m[2]!==undefined?(+m[1])*60+(+m[2]):+m[1]}
-$('ytForm').addEventListener('submit',e=>{
- e.preventDefault();$('ytErr').textContent='';const v=ytId($('ytIn').value);
- if(!v){$('ytErr').textContent='That doesn\'t look like a YouTube link. Copy it from YouTube with Share → Copy link.';$('ytSteps').classList.add('hide');return}
- const at=parseAt($('ytAt').value);if(Number.isNaN(at)){$('ytErr').textContent='Type the start time like 1:05, or leave it empty.';return}
- const t=at!==null?at:v.t;$('ytOpen').href='https://www.youtube.com/watch?v='+v.id+(t?'&t='+t+'s':'');
- $('ytOpen').textContent=t?'Open in YouTube at '+fmtShort(t):'Open the song in YouTube';
- $('ytSteps').classList.remove('hide');buzz();$('ytSteps').scrollIntoView({behavior:'smooth',block:'nearest'});
+// ---- song from a link: detect the song (YouTube title or typed name), then point to official sources ----
+const region=(((navigator.language||'').split('-')[1])||'IN').toUpperCase();
+const AMZ={IN:'amazon.in',GB:'amazon.co.uk',DE:'amazon.de',FR:'amazon.fr',IT:'amazon.it',ES:'amazon.es',JP:'amazon.co.jp',CA:'amazon.ca',AU:'amazon.com.au'};
+// strip video wording ("Official Video", "(Lyrical)", "| Cast names", hashtags) but keep real title words like "New" or "Title Song"
+const cleanTitle=t=>t.replace(/\[[^\]]*\]/g,' ').replace(/\([^)]*\)/g,' ').replace(/[|｜].*$/,' ').replace(/#\S+/g,' ')
+ .replace(/\b(official\s+)?(full\s+)?(lyric(al)?\s+|music\s+)?(video|audio)(\s+song)?\b/gi,' ').replace(/\b(4k|hd|out now|visualizer|remaster(ed)?)\b/gi,' ')
+ .replace(/\s{2,}/g,' ').replace(/^[\s:\-–]+|[\s:\-–]+$/g,'').trim();
+let ytSeq=0,ytVid=null,lastFound=null;
+const net=async(u,msg)=>{let r;try{r=await fetch(u)}catch(_){throw new Error('No internet connection. Check it and try again.')}if(!r.ok)throw new Error(msg);return r.json()};
+const itunes=async q=>(await net(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=1&country=${region}`,'The song catalogue is busy. Try again in a moment.')).results||[];
+function setRecLink(){const at=parseAt($('ytAt').value),t=at&&!Number.isNaN(at)?at:(ytVid?ytVid.t:0),q=$('ytIn').value.trim();
+ if(ytVid){$('ytOpen').href='https://www.youtube.com/watch?v='+ytVid.id+(t?'&t='+t+'s':'');$('ytOpen').textContent=t?'Open in YouTube at '+fmtShort(t):'Open the song in YouTube'}
+ else if(q&&!/^https?:/i.test(q)){$('ytOpen').href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);$('ytOpen').textContent='Find it on YouTube'}
+ else{$('ytOpen').href='https://www.youtube.com/';$('ytOpen').textContent='Open YouTube'}}
+$('ytAt').addEventListener('input',setRecLink);
+$('ytForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('ytIn').blur();const v=$('ytIn').value.trim(),my=++ytSeq;stopPreview();lastFound=null;$('ytErr').textContent='';$('found').innerHTML='';
+ let host='';try{host=new URL(v).hostname}catch(_){}
+ ytVid=host?ytId(v):null;setRecLink();
+ if(!v){$('ytErr').textContent='Paste a YouTube link, or type a song name.';return}
+ if(hosted){$('ytErr').textContent='Song detection works in the full app on GitHub: techiraavi.github.io/tone-studio';return}
+ if(/instagram\.com$/.test(host)){$('ytErr').textContent='Instagram doesn\u2019t share song details with other apps. In the reel, tap the song name at the bottom (or use Shazam in Control Centre), then type the name here.';return}
+ if(host&&!ytVid){$('ytErr').textContent='That link isn\u2019t from YouTube. Paste a YouTube link, or type the song name.';return}
+ $('ytGo').disabled=true;$('ytErr').textContent='Finding the song…';
+ try{
+  let vid=null,q=v;
+  if(ytVid){vid=await net(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v='+ytVid.id)}&format=json`,'Couldn\u2019t read that video (it may be private). Check the link, or type the song name.');
+   q=cleanTitle(vid.title||'')||vid.title||''}
+  let res=await itunes(q);if(!res.length&&/\s[-–]\s/.test(q))res=await itunes(q.split(/\s[-–]\s/)[0]);
+  if(my!==ytSeq)return;
+  $('ytErr').textContent='';lastFound=[vid,q,res[0]||null];showFound(...lastFound);
+ }catch(err){if(my===ytSeq)$('ytErr').textContent=err.message||'Something went wrong. Please try again.'}
+ finally{$('ytGo').disabled=false}
 });
+function showFound(vid,q,m){
+ const name=m?m.trackName:q,artist=m?m.artistName:(vid&&vid.author_name)||'',full=(name+' '+artist).trim();
+ $('found').innerHTML='';const box=document.createElement('div');box.className='fd';
+ box.innerHTML='<div class="hd"><div class="th"></div><div style="flex:1"><small></small><b></b><span></span></div></div><div class="acts"></div><ol></ol>';
+ const art=m&&okUrl(m.artworkUrl100)?m.artworkUrl100.replace('100x100','300x300'):vid&&okUrl(vid.thumbnail_url)?vid.thumbnail_url:'';
+ if(art)box.querySelector('.th').style.backgroundImage=`url("${art}")`;else box.querySelector('.th').innerHTML=NOTE;
+ box.querySelector('small').textContent=m?'SONG FOUND':'FROM THE VIDEO';box.querySelector('b').textContent=name;
+ box.querySelector('span').textContent=m?[artist,m.collectionName,(m.releaseDate||'').slice(0,4)].filter(Boolean).join(' · '):'Not found in the music store. Try typing the exact song name.';
+ const acts=box.querySelector('.acts'),steps=box.querySelector('ol');
+ const btn=(txt,fn,pri)=>{const b=document.createElement('button');b.textContent=txt;if(pri)b.className='pri';b.addEventListener('click',fn);acts.appendChild(b);return b};
+ const link=(txt,href,pri)=>{if(!okUrl(href))return;const a=document.createElement('a');a.textContent=txt;a.href=href;a.target='_blank';a.rel='noopener';if(pri)a.className='pri';acts.appendChild(a)};
+ if(m&&okUrl(m.previewUrl)){const pb=btn('▶ Preview',()=>{if(prevBtn===pb){stopPreview();return}stopPreview();prev=new Audio(m.previewUrl);prevBtn=pb;pb.textContent='■ Stop';prev.play().catch(()=>{toast("Couldn't play the preview.");stopPreview()});prev.onended=stopPreview});pb.dataset.label='▶ Preview'}
+ if(plat==='ios'){
+  btn('Copy song name',async()=>{try{await navigator.clipboard.writeText(full);toast('Copied: '+full)}catch(_){toast(full)}},true);
+  if(m&&okUrl(m.trackViewUrl)){let price='';if(m.trackPrice>0){try{price=' · '+new Intl.NumberFormat(undefined,{style:'currency',currency:m.currency}).format(m.trackPrice)}catch(_){price=' · '+m.trackPrice}}
+   link('Buy song in iTunes'+price,m.trackViewUrl+(m.trackViewUrl.includes('?')?'&':'?')+'app=itunes')}
+  steps.innerHTML='<li>To get it as a ringtone, open <b>Settings → Sounds &amp; Haptics → Ringtone → Tone Store</b>.</li><li>Paste the song name in the search, buy the tone, and choose <b>Set as Default Ringtone</b>.</li>';
+ }else{
+  link('Buy MP3 on Amazon','https://www.'+(AMZ[region]||'amazon.com')+'/s?k='+encodeURIComponent(full)+'&i=digital-music',true);
+  const l=document.createElement('label');l.textContent='Open the MP3 here';const f=document.createElement('input');f.type='file';f.accept='audio/*';f.addEventListener('change',pickFile);l.appendChild(f);acts.appendChild(l);
+  steps.innerHTML='<li>Buy and download the MP3 (it saves to your Downloads).</li><li>Tap <b>Open the MP3 here</b>, trim the part you like, and save your ringtone.</li>';
+ }
+ btn('Free versions',()=>{$('sIn').value=name;search(true);$('freeCard').scrollIntoView({behavior:'smooth'})});
+ $('found').appendChild(box);buzz();
+}
 $('pIos').addEventListener('click',()=>setPlat('ios'));$('pAnd').addEventListener('click',()=>setPlat('android'));
 $('tIos').addEventListener('click',()=>setTab('ios'));$('tAnd').addEventListener('click',()=>setTab('android'));
 setPlat(plat);
